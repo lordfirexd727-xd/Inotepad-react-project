@@ -1,0 +1,32 @@
+
+require('dotenv').config();
+
+const express = require('express');
+const mongoose = require('mongoose');
+
+const app = express();
+const PORT = 5000;
+// available routes
+const authRoutes = require('./routes/auth');
+const notesRoutes = require('./routes/notes');
+
+app.use(express.json());
+app.use('/api/auth', authRoutes);
+console.log('Auth routes mounted');
+app.use('/api/notes', notesRoutes);
+
+app.get('/', (req, res) => {
+  res.send('iNotepad backend is running!');
+});
+
+mongoose.connect(process.env.MONGODB_URI)
+  .then(() => {
+    console.log('MongoDB connected!');
+
+    app.listen(PORT, () => {
+      console.log(`Server running on http://localhost:${PORT}`);
+    });
+  })
+  .catch((err) => {
+    console.error('MongoDB connection failed:', err.message);
+  });
