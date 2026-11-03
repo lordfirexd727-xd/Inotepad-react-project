@@ -1,17 +1,22 @@
+
 {
   "name": "my-next-app",
   "version": "0.1.0",
   "private": true,
-  "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
-    "lint": "eslint"
-  },
+ "scripts": {
+  "dev": "next dev",
+  "build": "next build",
+  "start": "next start",
+  "lint": "eslint app",
+  "backend": "node backend/index.js",
+  "both": "concurrently \"npm run dev\" \"npm run backend\" \"npm run lint\""
+},
   "dependencies": {
+    "concurrently": "^10.0.6",
     "next": "16.4.0",
     "react": "19.3.0",
-    "react-dom": "19.3.0"
+    "react-dom": "19.3.0",
+    "react-router-dom": "^7.18.5"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "^4",
