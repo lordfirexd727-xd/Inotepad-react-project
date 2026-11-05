@@ -1,7 +1,11 @@
-import Image from "next/image";
+import Navbar from "@/components/Navbar";
+import HomeContent from "../components/Home";
 
-export default function Home() {
+export default function HomePage() {
   return (
-   <h1>Welcome to Next.js!</h1>
+    <>
+      <Navbar />
+      <HomeContent />
+    </>
   );
 }
