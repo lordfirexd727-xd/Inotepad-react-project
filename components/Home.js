@@ -1,11 +1,74 @@
-import React from 'react'
+"use client";
+import React, { useContext, useState } from 'react';
+import Notecontext from '@/context/notes/Notecontext';
 
 const Home = () => {
-  return (
-    <div>
-      this is home page
-    </div>
-  )
-}
+  // Agar Context se koi function (jaise addNote) lana ho
+  // const context = useContext(Notecontext);
+  // const { addNote } = context;
 
-export default Home
+  const [note, setNote] = useState({ title: "", description: "", tag: "" });
+
+  const handleAddNote = (e) => {
+    e.preventDefault();
+    // Yahan aap apna addNote function call kar sakte hain
+    console.log("Adding note:", note);
+  };
+
+  const onChange = (e) => {
+    setNote({ ...note, [e.target.name]: e.target.value });
+  };
+
+  return (
+    <div className='container my-3'>
+      <h1>Add a Note</h1>
+      <form onSubmit={handleAddNote}>
+        
+        {/* Title Field */}
+        <div className="mb-3">
+          <label htmlFor="title" className="form-label">Title</label>
+          <input 
+            type="text" 
+            className="form-control" 
+            id="title" 
+            name="title" 
+            onChange={onChange} 
+            required
+          />
+        </div>
+
+        {/* Description Field */}
+        <div className="mb-3">
+          <label htmlFor="description" className="form-label">Description</label>
+          <textarea 
+            className="form-control" 
+            id="description" 
+            name="description" 
+            rows="3" 
+            onChange={onChange} 
+            required
+          ></textarea>
+        </div>
+
+        {/* Tag Field */}
+        <div className="mb-3">
+          <label htmlFor="tag" className="form-label">Tag</label>
+          <input 
+            type="text" 
+            className="form-control" 
+            id="tag" 
+            name="tag" 
+            onChange={onChange} 
+          />
+        </div>
+
+        <button type="submit" className="btn btn-primary">Add Note</button>
+      </form>
+
+      <h1 className="mt-4">Your Notes</h1>
+      {/* Yahan aap notes ko map karke dikha sakte hain */}
+    </div>
+  );
+};
+
+export default Home;

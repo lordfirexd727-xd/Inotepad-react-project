@@ -1,16 +1,28 @@
-
 "use client";
 
 import React from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 
 const Navbar = () => {
+  const pathname = usePathname();
+
+  // Function jo active link ko white aur baaki links ko gray rakhega
+  const getLinkStyle = (path) => {
+    const isActive = pathname === path;
+    return {
+      color: isActive ? '#ffffff' : '#adb5bd', // Active hone par white, warna gray
+      textDecoration: 'none',
+      fontWeight: isActive ? '600' : 'normal',
+    };
+  };
+
   return (
-    <nav className="navbar navbar-expand-md bg-light">
+    <nav className="navbar navbar-expand-md bg-dark navbar-dark px-3">
       <div className="container-fluid">
 
-        <Link className="navbar-brand" href="/">
-          Navbar
+        <Link className="navbar-brand fw-bold" href="/">
+          INotepad
         </Link>
 
         {/* Hamburger */}
@@ -27,7 +39,7 @@ const Navbar = () => {
 
         {/* Right Side Drawer */}
         <div
-          className="offcanvas offcanvas-end"
+          className="offcanvas offcanvas-end text-bg-dark"
           tabIndex="-1"
           id="navbarDrawer"
           aria-labelledby="navbarDrawerLabel"
@@ -37,10 +49,9 @@ const Navbar = () => {
             <h5 className="offcanvas-title" id="navbarDrawerLabel">
               Menu
             </h5>
-
             <button
               type="button"
-              className="btn-close"
+              className="btn-close btn-close-white"
               data-bs-dismiss="offcanvas"
               aria-label="Close"
             ></button>
@@ -48,38 +59,31 @@ const Navbar = () => {
 
           {/* Body */}
           <div className="offcanvas-body">
-
-            <ul className="navbar-nav me-auto mb-3 mb-md-0">
+            <ul className="navbar-nav ms-auto mb-3 mb-md-0 gap-3">
 
               {/* Home */}
               <li className="nav-item">
-                <Link className="nav-link active" href="/">
+                <Link 
+                  className="nav-link" 
+                  href="/" 
+                  style={getLinkStyle('/')}
+                >
                   Home
                 </Link>
               </li>
 
-              {/* Link */}
+              {/* About */}
               <li className="nav-item">
-                <Link className="nav-link" href="/about">
+                <Link 
+                  className="nav-link" 
+                  href="/about" 
+                  style={getLinkStyle('/about')}
+                >
                   About
                 </Link>
               </li>
 
-              {/* Disabled */}
-              <li className="nav-item">
-                <span
-                  className="nav-link disabled"
-                  aria-disabled="true"
-                >
-                  Disabled
-                </span>
-              </li>
-
             </ul>
-
-            {/* Search */}
-
-
           </div>
         </div>
       </div>

@@ -1,11 +1,14 @@
-import React from 'react'
+"use client";
+import React, { useContext } from 'react';
 
 const About = () => {
+ 
+
   return (
     <div>
-      this is about page
+      this is about page 
     </div>
-  )
+  );
 }
 
-export default About
+export default About;
