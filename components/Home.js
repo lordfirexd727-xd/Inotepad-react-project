@@ -4,14 +4,14 @@ import Notecontext from '@/context/notes/Notecontext';
 
 const Home = () => {
   // Agar Context se koi function (jaise addNote) lana ho
-  // const context = useContext(Notecontext);
+ const context = useContext(Notecontext);
+ const { notes, setNotes } = context;
   // const { addNote } = context;
 
   const [note, setNote] = useState({ title: "", description: "", tag: "" });
 
   const handleAddNote = (e) => {
     e.preventDefault();
-    // Yahan aap apna addNote function call kar sakte hain
     console.log("Adding note:", note);
   };
 
@@ -66,7 +66,15 @@ const Home = () => {
       </form>
 
       <h1 className="mt-4">Your Notes</h1>
-      {/* Yahan aap notes ko map karke dikha sakte hain */}
+      {notes.map((note) => (
+        <div key={note._id} className="card my-3">
+          <div className="card-body">
+            <h5 className="card-title">{note.title}</h5>
+            <p className="card-text">{note.description}</p>
+            <span className="badge bg-secondary">{note.tag}</span>
+          </div>
+        </div>
+      ))}
     </div>
   );
 };
