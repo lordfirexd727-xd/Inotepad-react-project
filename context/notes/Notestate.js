@@ -12,6 +12,7 @@ const Notestate = (props) => {
     "date": "2026-11-02T13:55:29.717Z",
     "__v": 0
   }
+  
 ]
 const [notes, setNotes] = useState(notesinit);
     return (
