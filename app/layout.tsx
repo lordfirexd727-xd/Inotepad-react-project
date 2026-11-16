@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import Script from "next/script"; // 1. Next.js ka Script import karein
 import "bootstrap/dist/css/bootstrap.min.css";
 import BootstrapClient from "@/components/BootstrapClient";
-import Notestate from "@/context/notes/Notestate"; // 1. Import Notestate
+import Notestate from "@/context/notes/Notestate";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -31,11 +32,17 @@ export default function RootLayout({
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
-        {/* 2. {children} ko Notestate se wrap karein */}
         <Notestate>
           {children}
         </Notestate>
         <BootstrapClient />
+
+        {/* 2. Yahan Font Awesome script ko Next.js Script tag me daal dein */}
+        <Script 
+          src="https://kit.fontawesome.com/46fa477b1b.js" 
+          crossOrigin="anonymous" 
+          strategy="lazyOnload"
+        />
       </body>
     </html>
   );
