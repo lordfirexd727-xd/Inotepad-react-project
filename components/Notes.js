@@ -6,7 +6,7 @@ import Noteitem from './Noteitem';
 const Notes = () => {
   // Hook ko hamesha component ke andar call karein
   const context = useContext(Notecontext);
-  const { notes, setNotes } = context;
+  const { notes, setNotes , addNote, deleteNote, editNote} = context;
 
   return (
     <div className='row my-3'>
