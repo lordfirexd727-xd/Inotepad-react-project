@@ -1,6 +1,6 @@
 "use client"
-import React, { useState } from "react";
-import Notecontext from "@/context/notes/Notecontext"
+import React, { useState, useEffect } from "react";
+import Notecontext from "@/context/notes/Notecontext";
 
 const Notestate = (props) => {
     const notesinit = [
@@ -17,28 +17,43 @@ const Notestate = (props) => {
 
     const [notes, setNotes] = useState(notesinit);
 
+    // Page load hone par localStorage se notes uthao (Hydration safe)
+    useEffect(() => {
+        try {
+            const savedNotes = localStorage.getItem("notes");
+            if (savedNotes) {
+                setNotes(JSON.parse(savedNotes));
+            }
+        } catch (error) {
+            console.log("Error loading from localStorage", error);
+        }
+    }, []);
+
     // Add a note
     const addNote = (title, description, tag) => {
-        // TODO: API Call yahan aayegi baad me
         const note = {
-            "_id": "6ae896515c6d38055864ed" + Math.random(), // Unique ID ke liye temporary random
+            "_id": "6ae896515c6d38055864ed" + Date.now(), // unique ID ke liye Date.now() behtar hai
             "user": "6ada1a5dc318781dfd1985ac",
-            "title": title,          // Parameters se liya gaya title
-            "description": description, // Parameters se li gayi description
-            "tag": tag,              // Parameters se liya gaya tag
+            "title": title,
+            "description": description,
+            "tag": tag,
             "date": new Date().toISOString(),
             "__v": 0
         };
         
-        // Spread operator use karke naye note ko purane notes ke sath combine karein
-        setNotes(notes.concat(note));
+        const updatedNotes = notes.concat(note);
+        setNotes(updatedNotes);
+        
+        // Turant localStorage me bhi save karo
+        localStorage.setItem("notes", JSON.stringify(updatedNotes));
     }
 
     // Delete a note
     const deleteNote = (id) => {
-        // Jaldi hi isko bhi implement karenge
-        const newNotes = notes.filter((note) => note._id !== id);
-        setNotes(newNotes);
+        console.log("Deleting note with id:", id);
+        const updatedNotes = notes.filter((note) => note._id !== id);
+        setNotes(updatedNotes);
+        localStorage.setItem("notes", JSON.stringify(updatedNotes));
     }
 
     // Edit a note

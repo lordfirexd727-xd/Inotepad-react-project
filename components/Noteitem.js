@@ -1,17 +1,34 @@
 import React from "react";
+import Notecontext from "@/context/notes/Notecontext";
 
 const Noteitem = ({ note }) => {
+  const { deleteNote } = React.useContext(Notecontext);
+
   return (
     <div>
       <section className="card" style={{ maxWidth: "320px" }}>
         <div className="card-body">
           <h4 className="card-title">{note.title}</h4>
           <p className="card-text">{note.description}</p>
-          <span className="badge bg-secondary">{note.tag}</span>
+          <span className="badge bg-secondary mb-3 d-inline-block">{note.tag}</span>
           
-          {/* Sirf fa-solid aur fa-trash rakhein */}
-          <i className="fa-solid fa-trash mx-2" style={{ cursor: "pointer" }}></i>
-          <i className="fa-solid fa-pen-to-square mx-2" style={{ cursor: "pointer" }}></i>
+          <div className="mt-2">
+            {/* Span me wrap kar diya taaki click event safe rahe */}
+            <span 
+              onClick={() => deleteNote(note._id)} 
+              style={{ cursor: "pointer" }} 
+              className="text-danger mx-2"
+            >
+              <i className="fa-solid fa-trash"></i>
+            </span>
+
+            <span 
+              style={{ cursor: "pointer" }} 
+              className="text-primary mx-2"
+            >
+              <i className="fa-solid fa-pen-to-square"></i>
+            </span>
+          </div>
         </div>
       </section>
     </div>
