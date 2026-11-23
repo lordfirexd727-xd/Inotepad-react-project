@@ -1,21 +1,164 @@
 "use client";
-import React, { useContext, useState } from 'react';
-import Notecontext from '@/context/notes/Notecontext';
-import Noteitem from './Noteitem';
+import React, { useContext, useRef, useState } from "react";
+import Notecontext from "@/context/notes/Notecontext";
+import Noteitem from "./Noteitem";
 
 const Notes = () => {
-  // Hook ko hamesha component ke andar call karein
   const context = useContext(Notecontext);
-  const { notes, setNotes , addNote, deleteNote, editNote} = context;
+  const { notes, editNote } = context;
+
+  const refOpen = useRef(null);
+  const refClose = useRef(null);
+
+  const [note, setNote] = useState({
+    id: "",
+    etitle: "",
+    edescription: "",
+    etag: "",
+  });
+
+  const updateNote = (currentNote) => {
+    refOpen.current?.click();
+    setNote({
+      id: currentNote._id,
+      etitle: currentNote.title,
+      edescription: currentNote.description,
+      etag: currentNote.tag || "General",
+    });
+  };
+
+  const onChange = (e) => {
+    setNote({ ...note, [e.target.name]: e.target.value });
+  };
+
+  const handleUpdateClick = async (e) => {
+    e.preventDefault();
+    await editNote(note.id, note.etitle, note.edescription, note.etag);
+    refClose.current?.click();
+  };
 
   return (
-    <div className='row my-3'>
-      <h1 className="mt-4">Your Notes</h1>
+    <>
+      {/* Hidden trigger button for Bootstrap modal */}
+      <button
+        ref={refOpen}
+        type="button"
+        className="btn btn-primary d-none"
+        data-bs-toggle="modal"
+        data-bs-target="#editNoteModal"
+      >
+        Launch edit modal
+      </button>
 
-      {notes.map((note) => (
-        <Noteitem key={note._id} note={note} />
-      ))}
-    </div>
+      {/* Edit Note Modal */}
+      <div
+        className="modal fade"
+        id="editNoteModal"
+        tabIndex="-1"
+        aria-labelledby="editNoteModalLabel"
+        aria-hidden="true"
+      >
+        <div className="modal-dialog">
+          <div className="modal-content">
+            <div className="modal-header">
+              <h5 className="modal-title" id="editNoteModalLabel">
+                Edit Note
+              </h5>
+              <button
+                type="button"
+                className="btn-close"
+                data-bs-dismiss="modal"
+                aria-label="Close"
+              />
+            </div>
+
+            <div className="modal-body">
+              <form onSubmit={handleUpdateClick}>
+                <div className="mb-3">
+                  <label htmlFor="etitle" className="form-label">
+                    Title
+                  </label>
+                  <input
+                    type="text"
+                    className="form-control"
+                    id="etitle"
+                    name="etitle"
+                    value={note.etitle}
+                    onChange={onChange}
+                    minLength={3}
+                    required
+                  />
+                </div>
+
+                <div className="mb-3">
+                  <label htmlFor="edescription" className="form-label">
+                    Description
+                  </label>
+                  <textarea
+                    className="form-control"
+                    id="edescription"
+                    name="edescription"
+                    rows={3}
+                    value={note.edescription}
+                    onChange={onChange}
+                    minLength={6}
+                    required
+                  />
+                </div>
+
+                <div className="mb-3">
+                  <label htmlFor="etag" className="form-label">
+                    Tag
+                  </label>
+                  <input
+                    type="text"
+                    className="form-control"
+                    id="etag"
+                    name="etag"
+                    value={note.etag}
+                    onChange={onChange}
+                  />
+                </div>
+              </form>
+            </div>
+
+            <div className="modal-footer">
+              <button
+                ref={refClose}
+                type="button"
+                className="btn btn-secondary"
+                data-bs-dismiss="modal"
+              >
+                Close
+              </button>
+              <button
+                disabled={
+                  note.etitle.trim().length < 3 ||
+                  note.edescription.trim().length < 6
+                }
+                type="button"
+                className="btn btn-primary"
+                onClick={handleUpdateClick}
+              >
+                Update Note
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="row my-3">
+        <h1 className="mt-4">Your Notes</h1>
+
+        {notes.length === 0 ? (
+          <p className="text-muted">No notes to display.</p>
+        ) : (
+          notes.map((item) => (
+            <Noteitem key={item._id} updateNote={updateNote} note={item} />
+          ))
+        )}
+      </div>
+    </>
   );
 };
 
