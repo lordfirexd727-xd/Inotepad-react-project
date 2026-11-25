@@ -6,14 +6,16 @@ const Noteitem = ({ note, updateNote }) => {
   const { deleteNote } = useContext(Notecontext);
 
   return (
-    <div>
-      <section className="card" style={{ maxWidth: "320px" }}>
-        <div className="card-body">
-          <h4 className="card-title">{note.title}</h4>
-          <p className="card-text">{note.description}</p>
-          <span className="badge bg-secondary mb-3 d-inline-block">
-            {note.tag}
-          </span>
+    <div className="h-100">
+      <section className="card h-100" style={{ width: "320px" }}>
+        <div className="card-body d-flex flex-column justify-content-between">
+          <div>
+            <h4 className="card-title">{note.title}</h4>
+            <p className="card-text">{note.description}</p>
+            <span className="badge bg-secondary mb-3 d-inline-block">
+              {note.tag}
+            </span>
+          </div>
 
           <div className="mt-2">
             <span

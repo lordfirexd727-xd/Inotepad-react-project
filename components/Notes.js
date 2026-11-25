@@ -147,15 +147,19 @@ const Notes = () => {
         </div>
       </div>
 
-      <div className="row my-3">
-        <h1 className="mt-4">Your Notes</h1>
+      <div className="my-4">
+        <h1 className="mt-4 mb-3">Your Notes</h1>
 
         {notes.length === 0 ? (
           <p className="text-muted">No notes to display.</p>
         ) : (
-          notes.map((item) => (
-            <Noteitem key={item._id} updateNote={updateNote} note={item} />
-          ))
+          <div className="row g-3">
+            {notes.map((item) => (
+              <div key={item._id} className="col-12 col-sm-6 col-md-4">
+                <Noteitem updateNote={updateNote} note={item} />
+              </div>
+            ))}
+          </div>
         )}
       </div>
     </>

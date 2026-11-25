@@ -5,13 +5,12 @@ const User = require("../models/User");
 const { body, validationResult } = require("express-validator");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
-const Jwt_Secret = process.env.JWT_SECRET || "your_jwt_secret_key"; // Use environment variable
+const Jwt_Secret = process.env.JWT_SECRET || "your_jwt_secret_key";
 const fetchuser = require("../Middleware/fetchuser");
 
 // route:1 @route   POST /api/auth
 // @desc    Register a new user
 // @access  Public
-
 router.post(
   "/",
   [
@@ -62,23 +61,27 @@ router.post(
         password: hashedPassword,
       });
 
-      const authtoken = jwt.sign({ id: user._id }, Jwt_Secret);
-
       await user.save();
-      // 5. Return safe response (never return password)
+
+      // 5. Generate 30-day JWT token
+      const authtoken = jwt.sign({ id: user.id }, Jwt_Secret, {
+        expiresIn: "30d",
+      });
+
+      // 6. Return safe response (never return password)
       return res.status(201).json({
         success: true,
         message: "User registered successfully",
+        authtoken,
         token: authtoken,
         user: {
-          id: user._id,
+          id: user.id,
           name: user.name,
           email: user.email,
           date: user.date,
         },
       });
     } catch (error) {
-      // Handle duplicate-email race conditions too
       if (error.code === 11000) {
         return res.status(409).json({
           error: "Email already registered",
@@ -91,12 +94,12 @@ router.post(
         error: "Internal server error",
       });
     }
-  },
+  }
 );
+
 // route:2 @route   POST /api/auth/Login
 // @desc    Authenticate user and get token
 // @access  Public
-
 router.post(
   "/Login",
   [
@@ -108,7 +111,6 @@ router.post(
 
     body("password").notEmpty().withMessage("Password is required"),
   ],
-
   async (req, res) => {
     // 1. Check validation errors
     const errors = validationResult(req);
@@ -119,11 +121,10 @@ router.post(
       });
     }
 
-    // 2. Get email and password
     const { email, password } = req.body;
 
     try {
-      // 3. Find user in database
+      // 2. Find user in database
       const user = await User.findOne({ email });
 
       if (!user) {
@@ -132,7 +133,7 @@ router.post(
         });
       }
 
-      // 4. Compare entered password with hashed password
+      // 3. Compare entered password with hashed password
       const passwordMatch = await bcrypt.compare(password, user.password);
 
       if (!passwordMatch) {
@@ -141,18 +142,19 @@ router.post(
         });
       }
 
-      // 5. Generate JWT token
-      const authtoken = jwt.sign({ id: user._id }, Jwt_Secret, {
-        expiresIn: "1h",
+      // 4. Generate 30-day JWT token
+      const authtoken = jwt.sign({ id: user.id }, Jwt_Secret, {
+        expiresIn: "30d",
       });
 
-      // 6. Return success response
+      // 5. Return success response
       return res.status(200).json({
         success: true,
         message: "Login successful",
         authtoken,
+        token: authtoken,
         user: {
-          id: user._id,
+          id: user.id,
           name: user.name,
           email: user.email,
         },
@@ -164,11 +166,12 @@ router.post(
         error: "Internal server error",
       });
     }
-  },
+  }
 );
+
 // route:3 @route   POST /api/auth/Getuser
-// @desc    Get logined user detail and get token
-// @access  Public
+// @desc    Get logged-in user details
+// @access  Private
 router.post("/Getuser", fetchuser, async (req, res) => {
   try {
     const user = await User.findById(req.user.id).select("-password");
@@ -178,13 +181,13 @@ router.post("/Getuser", fetchuser, async (req, res) => {
     }
 
     return res.json({ user });
-    return res.json({ user });
   } catch (error) {
-    console.error("Getuser error:", error);
+    console.error("Getuser error:", error.message);
 
     return res.status(500).json({
       error: "Internal server error",
     });
   }
 });
+
 module.exports = router;

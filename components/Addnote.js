@@ -67,7 +67,7 @@ const Addnote = () => {
           />
         </div>
 
-        <button type="submit" className="btn btn-primary">
+        <button type="submit" className="btn btn-primary" disabled={note.title.length < 3 || note.description.length < 6}>
           Add Note
         </button>
       </form>
