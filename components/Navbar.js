@@ -1,26 +1,38 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import "./BootstrapClient";
 
 const Navbar = () => {
   const pathname = usePathname();
+  const router = useRouter();
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
 
-  // Function jo active link ko white aur baaki links ko gray rakhega
+  useEffect(() => {
+    const token = localStorage.getItem("token");
+    setIsLoggedIn(Boolean(token));
+  }, [pathname]);
+
+  const handleLogout = () => {
+    localStorage.removeItem("token");
+    setIsLoggedIn(false);
+    router.push("/login");
+  };
+
   const getLinkStyle = (path) => {
     const isActive = pathname === path;
     return {
-      color: isActive ? '#ffffff' : '#adb5bd', // Active hone par white, warna gray
-      textDecoration: 'none',
-      fontWeight: isActive ? '600' : 'normal',
+      color: isActive ? "#ffffff" : "#adb5bd",
+      textDecoration: "none",
+      fontWeight: isActive ? "600" : "normal",
     };
   };
 
   return (
     <nav className="navbar navbar-expand-md bg-dark navbar-dark px-3">
       <div className="container-fluid">
-
         <Link className="navbar-brand fw-bold" href="/">
           INotepad
         </Link>
@@ -58,32 +70,46 @@ const Navbar = () => {
           </div>
 
           {/* Body */}
-          <div className="offcanvas-body">
-            <ul className="navbar-nav ms-auto mb-3 mb-md-0 gap-3">
-
-              {/* Home */}
+          <div className="offcanvas-body align-items-md-center">
+            <ul className="navbar-nav me-auto mb-3 mb-md-0 gap-3">
               <li className="nav-item">
-                <Link 
-                  className="nav-link" 
-                  href="/" 
-                  style={getLinkStyle('/')}
-                >
+                <Link className="nav-link" href="/" style={getLinkStyle("/")}>
                   Home
                 </Link>
               </li>
 
-              {/* About */}
               <li className="nav-item">
-                <Link 
-                  className="nav-link" 
-                  href="/about" 
-                  style={getLinkStyle('/about')}
+                <Link
+                  className="nav-link"
+                  href="/about"
+                  style={getLinkStyle("/about")}
                 >
                   About
                 </Link>
               </li>
-
             </ul>
+
+            {/* Auth Buttons */}
+            <div className="d-flex gap-2">
+              {isLoggedIn ? (
+                <button
+                  type="button"
+                  className="btn btn-outline-light btn-sm"
+                  onClick={handleLogout}
+                >
+                  Logout
+                </button>
+              ) : (
+                <>
+                  <Link href="/login" className="btn btn-primary btn-sm">
+                    Login
+                  </Link>
+                  <Link href="/signup" className="btn btn-outline-light btn-sm">
+                    Sign Up
+                  </Link>
+                </>
+              )}
+            </div>
           </div>
         </div>
       </div>

@@ -123,9 +123,12 @@ router.post(
 
     const { email, password } = req.body;
 
-    try {
+try {
+      console.log("Login email:", email);
+
       // 2. Find user in database
       const user = await User.findOne({ email });
+      console.log("User exists:", Boolean(user));
 
       if (!user) {
         return res.status(400).json({
@@ -135,6 +138,7 @@ router.post(
 
       // 3. Compare entered password with hashed password
       const passwordMatch = await bcrypt.compare(password, user.password);
+      console.log("Password match:", passwordMatch);
 
       if (!passwordMatch) {
         return res.status(400).json({
