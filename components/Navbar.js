@@ -3,11 +3,13 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { useAlert } from "@/context/alert/AlertContext";
 import "./BootstrapClient";
 
 const Navbar = () => {
   const pathname = usePathname();
   const router = useRouter();
+  const { showAlert } = useAlert();
   const [isLoggedIn, setIsLoggedIn] = useState(false);
 
   useEffect(() => {
@@ -18,7 +20,10 @@ const Navbar = () => {
   const handleLogout = () => {
     localStorage.removeItem("token");
     setIsLoggedIn(false);
-    router.push("/login");
+    showAlert("Logged out successfully", "success");
+    setTimeout(() => {
+      router.push("/login");
+    }, 150);
   };
 
   const getLinkStyle = (path) => {

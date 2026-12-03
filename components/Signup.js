@@ -1,27 +1,37 @@
 "use client";
-
-import { useRouter } from "next/navigation";
 import React, { useState } from "react";
+import { useRouter } from "next/navigation";
+import { useAlert } from "@/context/alert/AlertContext";
 
 const Signup = () => {
   const router = useRouter();
+  const { showAlert } = useAlert();
+
   const [credentials, setCredentials] = useState({
     name: "",
     email: "",
     password: "",
+    cpassword: "",
   });
-  const [errorMsg, setErrorMsg] = useState("");
-  const [loading, setLoading] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
 
   const onChange = (e) => {
-    setCredentials({ ...credentials, [e.target.name]: e.target.value });
+    setCredentials((prev) => ({
+      ...prev,
+      [e.target.name]: e.target.value,
+    }));
   };
 
-  const handlesubmit = async (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    setErrorMsg("");
-    setLoading(true);
+    if (submitting) return;
 
+    if (credentials.password !== credentials.cpassword) {
+      showAlert("Passwords do not match", "danger");
+      return;
+    }
+
+    setSubmitting(true);
     try {
       const response = await fetch("http://localhost:5000/api/auth", {
         method: "POST",
@@ -29,46 +39,61 @@ const Signup = () => {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          name: credentials.name,
-          email: credentials.email,
+          name: credentials.name.trim(),
+          email: credentials.email.trim(),
           password: credentials.password,
         }),
       });
 
-      const json = await response.json();
-      console.log(json);
+      const rawText = await response.text();
+      let json = {};
 
-      if (!response.ok || json.success === false) {
-        setErrorMsg(json.error || json.message || "Signup failed");
+      try {
+        json = JSON.parse(rawText);
+      } catch {
+        console.error("Non-JSON response from signup:", rawText);
+        showAlert("Unexpected response from server", "danger");
+        return;
+      }
+
+      if (!response.ok || !json.success) {
+        const errorMsg =
+          json.error ||
+          json.errors?.[0]?.msg ||
+          "Could not create account";
+        showAlert(errorMsg, "danger");
         return;
       }
 
       const token = json.authtoken || json.token;
       if (token) {
         localStorage.setItem("token", token);
-        router.push("/");
-      } else {
-        setErrorMsg("Token not received from server");
       }
-    } catch (err) {
-      console.error("Signup error:", err);
-      setErrorMsg("Server se connect nahi ho paaya");
+
+      setCredentials({
+        name: "",
+        email: "",
+        password: "",
+        cpassword: "",
+      });
+
+      showAlert("Account created successfully", "success");
+      setTimeout(() => {
+        router.push("/");
+      }, 150);
+    } catch (error) {
+      console.error("Signup request failed:", error);
+      showAlert("Network error while creating account", "danger");
     } finally {
-      setLoading(false);
+      setSubmitting(false);
     }
   };
 
   return (
-    <div className="container my-5" style={{ maxWidth: "450px" }}>
-      <h2 className="mb-4">Sign Up</h2>
+    <div className="container my-4" style={{ maxWidth: "480px" }}>
+      <h2 className="mb-3">Create an Account</h2>
 
-      {errorMsg && (
-        <div className="alert alert-danger py-2" role="alert">
-          {errorMsg}
-        </div>
-      )}
-
-      <form onSubmit={handlesubmit}>
+      <form onSubmit={handleSubmit}>
         <div className="mb-3">
           <label htmlFor="name" className="form-label">
             Name
@@ -80,6 +105,7 @@ const Signup = () => {
             name="name"
             value={credentials.name}
             onChange={onChange}
+            minLength={3}
             required
           />
         </div>
@@ -95,12 +121,8 @@ const Signup = () => {
             name="email"
             value={credentials.email}
             onChange={onChange}
-            aria-describedby="emailHelp"
             required
           />
-          <div id="emailHelp" className="form-text">
-            We’ll never share your email with anyone else.
-          </div>
         </div>
 
         <div className="mb-3">
@@ -114,7 +136,23 @@ const Signup = () => {
             name="password"
             value={credentials.password}
             onChange={onChange}
-            minLength={5}
+            minLength={6}
+            required
+          />
+        </div>
+
+        <div className="mb-3">
+          <label htmlFor="cpassword" className="form-label">
+            Confirm Password
+          </label>
+          <input
+            type="password"
+            className="form-control"
+            id="cpassword"
+            name="cpassword"
+            value={credentials.cpassword}
+            onChange={onChange}
+            minLength={6}
             required
           />
         </div>
@@ -122,9 +160,9 @@ const Signup = () => {
         <button
           type="submit"
           className="btn btn-primary w-100"
-          disabled={loading}
+          disabled={submitting}
         >
-          {loading ? "Signing up..." : "Submit"}
+          {submitting ? "Creating Account..." : "Sign Up"}
         </button>
       </form>
     </div>

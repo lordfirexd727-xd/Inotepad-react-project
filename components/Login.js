@@ -1,14 +1,15 @@
 "use client";
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
+import { useAlert } from "@/context/alert/AlertContext";
 
 const Login = () => {
   const router = useRouter();
+  const { showAlert } = useAlert();
   const [credentials, setCredentials] = useState({
     email: "",
     password: "",
   });
-  const [errorMsg, setErrorMsg] = useState("");
   const [loading, setLoading] = useState(false);
 
   const onChange = (e) => {
@@ -17,7 +18,6 @@ const Login = () => {
 
   const handlesubmit = async (e) => {
     e.preventDefault();
-    setErrorMsg("");
     setLoading(true);
 
     try {
@@ -27,44 +27,41 @@ const Login = () => {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          email: credentials.email,
+          email: credentials.email.trim(),
           password: credentials.password,
         }),
       });
 
       const json = await response.json();
-      console.log(json);
 
       if (!response.ok) {
-        setErrorMsg(json.error || "Invalid credentials");
-        setLoading(false);
+        const message =
+          json.error ||
+          (Array.isArray(json.errors) && json.errors[0]?.msg) ||
+          "Incorrect email or password";
+        showAlert(message, "danger");
         return;
       }
 
       const token = json.authtoken || json.token;
       if (token) {
         localStorage.setItem("token", token);
+        showAlert("Login successful", "success");
         router.push("/");
       } else {
-        setErrorMsg("Token not received from server");
+        showAlert("Token not received from server", "danger");
       }
     } catch (err) {
       console.error("Login error:", err);
-      setErrorMsg("Server se connect nahi ho paaya");
+      showAlert("Server error. Please try again later.", "danger");
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="container" style={{ maxWidth: "450px" }}>
+    <div className="container my-5" style={{ maxWidth: "450px" }}>
       <h2 className="mb-4">Login</h2>
-
-      {errorMsg && (
-        <div className="alert alert-danger py-2" role="alert">
-          {errorMsg}
-        </div>
-      )}
 
       <form onSubmit={handlesubmit}>
         <div className="mb-3">
@@ -101,21 +98,10 @@ const Login = () => {
           />
         </div>
 
-        <div className="mb-3 form-check">
-          <input
-            type="checkbox"
-            className="form-check-input"
-            id="exampleCheck1"
-          />
-          <label className="form-check-label" htmlFor="exampleCheck1">
-            Check me out
-          </label>
-        </div>
-
         <button
           type="submit"
           disabled={loading}
-          className="btn btn-primary btn-solid theme-primary"
+          className="btn btn-primary btn-solid theme-primary w-100"
         >
           {loading ? "Logging in..." : "Submit"}
         </button>

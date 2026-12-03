@@ -1,9 +1,31 @@
 "use client";
-import React, { useContext } from "react";
+import React, { useContext, useState } from "react";
 import Notecontext from "@/context/notes/Notecontext";
+import { useAlert } from "@/context/alert/AlertContext";
 
 const Noteitem = ({ note, updateNote }) => {
   const { deleteNote } = useContext(Notecontext);
+  const { showAlert } = useAlert();
+  const [deleting, setDeleting] = useState(false);
+
+  const handleDelete = async () => {
+    if (deleting) return;
+    setDeleting(true);
+
+    try {
+      const result = await deleteNote(note._id);
+      if (result === false) {
+        showAlert("Could not delete note", "danger");
+        return;
+      }
+      showAlert("Note deleted successfully", "success");
+    } catch (err) {
+      console.error("Delete note error:", err);
+      showAlert("Could not delete note", "danger");
+    } finally {
+      setDeleting(false);
+    }
+  };
 
   return (
     <div className="h-100">
@@ -19,9 +41,10 @@ const Noteitem = ({ note, updateNote }) => {
 
           <div className="mt-2">
             <span
-              onClick={() => deleteNote(note._id)}
-              style={{ cursor: "pointer" }}
+              onClick={handleDelete}
+              style={{ cursor: deleting ? "not-allowed" : "pointer" }}
               className="text-danger mx-2"
+              title="Delete note"
             >
               <i className="fa-solid fa-trash"></i>
             </span>
@@ -30,6 +53,7 @@ const Noteitem = ({ note, updateNote }) => {
               onClick={() => updateNote?.(note)}
               style={{ cursor: "pointer" }}
               className="text-primary mx-2"
+              title="Edit note"
             >
               <i className="fa-solid fa-pen-to-square"></i>
             </span>

@@ -1,11 +1,13 @@
 "use client";
 import React, { useContext, useRef, useState } from "react";
 import Notecontext from "@/context/notes/Notecontext";
+import { useAlert } from "@/context/alert/AlertContext";
 import Noteitem from "./Noteitem";
 
 const Notes = () => {
   const context = useContext(Notecontext);
-  const { notes, editNote } = context;
+  const { notes, editNote, deleteNote } = context;
+  const { showAlert } = useAlert();
 
   const refOpen = useRef(null);
   const refClose = useRef(null);
@@ -16,6 +18,7 @@ const Notes = () => {
     edescription: "",
     etag: "",
   });
+  const [updating, setUpdating] = useState(false);
 
   const updateNote = (currentNote) => {
     refOpen.current?.click();
@@ -28,13 +31,39 @@ const Notes = () => {
   };
 
   const onChange = (e) => {
-    setNote({ ...note, [e.target.name]: e.target.value });
+    setNote((prev) => ({ ...prev, [e.target.name]: e.target.value }));
   };
 
   const handleUpdateClick = async (e) => {
     e.preventDefault();
-    await editNote(note.id, note.etitle, note.edescription, note.etag);
-    refClose.current?.click();
+    if (updating) return;
+
+    setUpdating(true);
+    try {
+      await editNote(
+        note.id,
+        note.etitle.trim(),
+        note.edescription.trim(),
+        note.etag.trim() || "General"
+      );
+      refClose.current?.click();
+      showAlert("Note updated successfully", "success");
+    } catch (err) {
+      console.error("Update note error:", err);
+      showAlert("Could not update note", "danger");
+    } finally {
+      setUpdating(false);
+    }
+  };
+
+  const handleDeleteNote = async (id) => {
+    try {
+      await deleteNote(id);
+      showAlert("Note deleted successfully", "success");
+    } catch (err) {
+      console.error("Delete note error:", err);
+      showAlert("Could not delete note", "danger");
+    }
   };
 
   return (
@@ -133,6 +162,7 @@ const Notes = () => {
               </button>
               <button
                 disabled={
+                  updating ||
                   note.etitle.trim().length < 3 ||
                   note.edescription.trim().length < 6
                 }
@@ -140,7 +170,7 @@ const Notes = () => {
                 className="btn btn-primary"
                 onClick={handleUpdateClick}
               >
-                Update Note
+                {updating ? "Updating..." : "Update Note"}
               </button>
             </div>
           </div>
@@ -156,7 +186,11 @@ const Notes = () => {
           <div className="row g-3">
             {notes.map((item) => (
               <div key={item._id} className="col-12 col-sm-6 col-md-4">
-                <Noteitem updateNote={updateNote} note={item} />
+                <Noteitem
+                  updateNote={updateNote}
+                  onDelete={handleDeleteNote}
+                  note={item}
+                />
               </div>
             ))}
           </div>

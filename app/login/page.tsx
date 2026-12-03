@@ -1,14 +1,16 @@
 "use client";
 
 import React from "react";
-import Login from "@/components/Login"; // apna exact component path check kar lena
+import Login from "@/components/Login";
 import Navbar from "@/components/Navbar";
+import Alerts from "@/components/Alert";
 
 export default function LoginPage() {
   return (
-    <div>
-    <Navbar />
-    <Login />
-    </div>
+    <>
+      <Navbar />
+      <Alerts />
+      <Login />
+    </>
   );
 }

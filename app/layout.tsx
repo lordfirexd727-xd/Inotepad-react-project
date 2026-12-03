@@ -5,6 +5,7 @@ import "bootstrap/dist/css/bootstrap.min.css";
 import BootstrapClient from "@/components/BootstrapClient";
 import Notestate from "@/context/notes/Notestate";
 import "./globals.css";
+import { AlertProvider } from "@/context/alert/AlertContext";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -33,7 +34,7 @@ export default function RootLayout({
     >
       <body className="min-h-full flex flex-col">
         <Notestate>
-          {children}
+          <AlertProvider>{children}</AlertProvider>
         </Notestate>
         <BootstrapClient />
 

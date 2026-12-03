@@ -5,12 +5,11 @@ import { useRouter } from "next/navigation";
 import Navbar from "@/components/Navbar";
 import HomeContent from "../components/Home";
 import Notestate from "@/context/notes/Notestate";
-import Alert from "@/components/Alert";
+import Alerts from "@/components/Alert";
 
 export default function HomePage() {
   const router = useRouter();
   const [authorized, setAuthorized] = useState(false);
-  const [alertMessage, setAlertMessage] = useState("");
 
   useEffect(() => {
     const token =
@@ -22,13 +21,6 @@ export default function HomePage() {
     }
 
     setAuthorized(true);
-    setAlertMessage("Login successful!");
-
-    const timer = setTimeout(() => {
-      setAlertMessage("");
-    }, 3000);
-
-    return () => clearTimeout(timer);
   }, [router]);
 
   if (!authorized) {
@@ -38,7 +30,7 @@ export default function HomePage() {
   return (
     <Notestate>
       <Navbar />
-      {alertMessage && <Alert message={alertMessage} type="success" />}
+      <Alerts />
       <HomeContent />
     </Notestate>
   );
