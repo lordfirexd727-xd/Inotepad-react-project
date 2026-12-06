@@ -5,7 +5,7 @@ const mongoose = require('mongoose');
 const cors = require('cors'); // 1. cors import kar
 
 const app = express();
-const PORT = 5000;
+const PORT = process.env.PORT || 5000;
 // available routes
 const authRoutes = require('./routes/auth');
 const notesRoutes = require('./routes/notes');
