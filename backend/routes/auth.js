@@ -123,7 +123,7 @@ router.post(
 
     const { email, password } = req.body;
 
-try {
+    try {
       console.log("Login email:", email);
 
       // 2. Find user in database
@@ -146,12 +146,18 @@ try {
         });
       }
 
-      // 4. Generate 30-day JWT token
+      // 4. Save login timestamp (keep latest 10 logins)
+      user.loginHistory = Array.isArray(user.loginHistory) ? user.loginHistory : [];
+      user.loginHistory.unshift({ loggedInAt: new Date() });
+      user.loginHistory = user.loginHistory.slice(0, 10);
+      await user.save();
+
+      // 5. Generate 30-day JWT token
       const authtoken = jwt.sign({ id: user.id }, Jwt_Secret, {
         expiresIn: "30d",
       });
 
-      // 5. Return success response
+      // 6. Return success response
       return res.status(200).json({
         success: true,
         message: "Login successful",
@@ -161,6 +167,7 @@ try {
           id: user.id,
           name: user.name,
           email: user.email,
+          loginHistory: user.loginHistory,
         },
       });
     } catch (error) {

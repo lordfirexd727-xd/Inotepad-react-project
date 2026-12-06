@@ -1,5 +1,6 @@
 const mongoose = require('mongoose');
 const { Schema } = mongoose;
+
 const UserSchema = new Schema({
     name: {
         type: String,
@@ -14,7 +15,15 @@ const UserSchema = new Schema({
         type: String,
         required: true
     },
-      date: {
+    loginHistory: [
+        {
+            loggedInAt: {
+                type: Date,
+                default: Date.now
+            }
+        }
+    ],
+    date: {
         type: Date,
         default: Date.now
     }

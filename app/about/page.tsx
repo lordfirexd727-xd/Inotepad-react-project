@@ -5,6 +5,7 @@ import Navbar from "@/components/Navbar";
 import Alerts from "@/components/Alert";
 import Notecontext from "@/context/notes/Notecontext";
 import { useAlert } from "@/context/alert/AlertContext";
+import About from "@/components/About";
 
 export default function AboutPage() {
   const ctx = useContext(Notecontext);
@@ -18,9 +19,7 @@ export default function AboutPage() {
     <>
       <Navbar />
       <Alerts />
-      <div className="container my-3">
-        <p>This is my about page</p>
-      </div>
+      <About />
     </>
   );
 }
