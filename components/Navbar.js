@@ -10,6 +10,9 @@ const Navbar = () => {
   const pathname = usePathname();
   const router = useRouter();
   const { showAlert } = useAlert();
+  const host =
+    process.env.NEXT_PUBLIC_API_URL ||
+    "https://inotepad-react-project-1.onrender.com";
 
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [userInfo, setUserInfo] = useState(null);
@@ -31,7 +34,7 @@ const Navbar = () => {
 
     setLoadingHistory(true);
     try {
-      const response = await fetch("http://localhost:5000/api/auth/Getuser", {
+      const response = await fetch(`${host}/api/auth/Getuser`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -221,7 +224,7 @@ const Navbar = () => {
                       key={item._id || idx}
                       className="list-group-item bg-dark text-light border-secondary d-flex justify-content-between align-items-center px-0"
                     >
-                      <span>Login #{idx + 1}</span>
+                      <span>Login #1 se aage ({idx + 1})</span>
                       <span className="small text-info">
                         {item.loggedInAt
                           ? new Date(item.loggedInAt).toLocaleString("en-IN")
