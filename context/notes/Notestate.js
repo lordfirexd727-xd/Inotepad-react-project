@@ -3,7 +3,9 @@ import React, { useState, useEffect } from "react";
 import Notecontext from "@/context/notes/Notecontext";
 
 const Notestate = (props) => {
-  const host = "http://localhost:5000";
+  const host =
+    process.env.NEXT_PUBLIC_API_URL ||
+    "https://inotepad-react-project-1.onrender.com";
 
   const [notes, setNotes] = useState([]);
 
