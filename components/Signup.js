@@ -3,6 +3,10 @@ import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAlert } from "@/context/alert/AlertContext";
 
+const API_BASE =
+  process.env.NEXT_PUBLIC_API_URL ||
+  "https://inotepad-react-project-1.onrender.com";
+
 const Signup = () => {
   const router = useRouter();
   const { showAlert } = useAlert();
@@ -33,7 +37,7 @@ const Signup = () => {
 
     setSubmitting(true);
     try {
-      const response = await fetch("http://localhost:5000/api/auth", {
+      const response = await fetch(`${API_BASE}/api/auth/signup`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
