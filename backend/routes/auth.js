@@ -8,94 +8,94 @@ const jwt = require("jsonwebtoken");
 const Jwt_Secret = process.env.JWT_SECRET || "your_jwt_secret_key";
 const fetchuser = require("../Middleware/fetchuser");
 
-// route:1 @route   POST /api/auth
-// @desc    Register a new user
-// @access  Public
-router.post(
-  "/",
-  [
-    body("name")
-      .trim()
-      .isLength({ min: 3 })
-      .withMessage("Name must be at least 3 characters"),
+const signupHandler = async (req, res) => {
+  try {
+    // 1. Check validation errors
+    const errors = validationResult(req);
 
-    body("email")
-      .trim()
-      .isEmail()
-      .withMessage("Enter a valid email")
-      .normalizeEmail(),
-
-    body("password")
-      .isLength({ min: 6 })
-      .withMessage("Password must be at least 6 characters"),
-  ],
-  async (req, res) => {
-    try {
-      // 1. Check validation errors
-      const errors = validationResult(req);
-
-      if (!errors.isEmpty()) {
-        return res.status(400).json({
-          errors: errors.array(),
-        });
-      }
-
-      const { name, email, password } = req.body;
-
-      // 2. Check whether email already exists
-      const existingUser = await User.findOne({ email });
-
-      if (existingUser) {
-        return res.status(409).json({
-          error: "Email already registered",
-        });
-      }
-
-      // 3. Hash the password before saving
-      const hashedPassword = await bcrypt.hash(password, 10);
-
-      // 4. Create and save user
-      const user = new User({
-        name,
-        email,
-        password: hashedPassword,
-      });
-
-      await user.save();
-
-      // 5. Generate 30-day JWT token
-      const authtoken = jwt.sign({ id: user.id }, Jwt_Secret, {
-        expiresIn: "30d",
-      });
-
-      // 6. Return safe response (never return password)
-      return res.status(201).json({
-        success: true,
-        message: "User registered successfully",
-        authtoken,
-        token: authtoken,
-        user: {
-          id: user.id,
-          name: user.name,
-          email: user.email,
-          date: user.date,
-        },
-      });
-    } catch (error) {
-      if (error.code === 11000) {
-        return res.status(409).json({
-          error: "Email already registered",
-        });
-      }
-
-      console.error("Signup error:", error.message);
-
-      return res.status(500).json({
-        error: "Internal server error",
+    if (!errors.isEmpty()) {
+      return res.status(400).json({
+        errors: errors.array(),
       });
     }
+
+    const { name, email, password } = req.body;
+
+    // 2. Check whether email already exists
+    const existingUser = await User.findOne({ email });
+
+    if (existingUser) {
+      return res.status(409).json({
+        error: "Email already registered",
+      });
+    }
+
+    // 3. Hash the password before saving
+    const hashedPassword = await bcrypt.hash(password, 10);
+
+    // 4. Create and save user
+    const user = new User({
+      name,
+      email,
+      password: hashedPassword,
+    });
+
+    await user.save();
+
+    // 5. Generate 30-day JWT token
+    const authtoken = jwt.sign({ id: user.id }, Jwt_Secret, {
+      expiresIn: "30d",
+    });
+
+    // 6. Return safe response (never return password)
+    return res.status(201).json({
+      success: true,
+      message: "User registered successfully",
+      authtoken,
+      token: authtoken,
+      user: {
+        id: user.id,
+        name: user.name,
+        email: user.email,
+        date: user.date,
+      },
+    });
+  } catch (error) {
+    if (error.code === 11000) {
+      return res.status(409).json({
+        error: "Email already registered",
+      });
+    }
+
+    console.error("Signup error:", error.message);
+
+    return res.status(500).json({
+      error: "Internal server error",
+    });
   }
-);
+};
+
+const signupValidators = [
+  body("name")
+    .trim()
+    .isLength({ min: 3 })
+    .withMessage("Name must be at least 3 characters"),
+
+  body("email")
+    .trim()
+    .isEmail()
+    .withMessage("Enter a valid email")
+    .normalizeEmail(),
+
+  body("password")
+    .isLength({ min: 6 })
+    .withMessage("Password must be at least 6 characters"),
+];
+
+// route:1a @route   POST /api/auth
+// route:1b @route   POST /api/auth/signup
+router.post("/", signupValidators, signupHandler);
+router.post("/signup", signupValidators, signupHandler);
 
 // route:2 @route   POST /api/auth/Login
 // @desc    Authenticate user and get token
